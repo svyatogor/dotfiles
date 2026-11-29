@@ -51,3 +51,18 @@ rex.set("resume.trust", {
     flags = { ["-S"] = { "drop", values = 1 } },
   },
 })
+
+-- A Rex picker for shell scripts: `rex do pick title=... items='[{"id":...}]'`
+-- prints the chosen id. Prompts need a server-side action; a script's own
+-- action defined through `rex do -` gets "unsupported".
+rex.action{
+  name = "pick",
+  title = "Pick",
+  args = { title = "string", items = "string", placeholder = "string?" },
+  run = function(_, args)
+    local id, reason, detail = rex.ui.pick{
+      title = args.title, placeholder = args.placeholder, items = rex.json.decode(args.items),
+    }
+    return { id = id, reason = reason, detail = detail }
+  end,
+}

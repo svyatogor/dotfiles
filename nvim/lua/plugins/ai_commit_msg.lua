@@ -7,7 +7,7 @@ require('ai_commit_msg').setup {
   },
   spinner = true,
   notifications = true,
-  provider = (vim.env.GEMINI_API_KEY and #vim.env.GEMINI_API_KEY > 0) and 'gemini' or 'claude_code',
+  provider = 'claude_code',
   providers = {
     claude_code = {
       model = 'sonnet',

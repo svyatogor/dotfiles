@@ -6,6 +6,21 @@ style_color() {
   printf "\033[38;5;%sm%s\033[0m\n" "$color" "$text"
 }
 
+# Pick one of the "id<TAB>name<TAB>ip" lines in a Rex prompt and print it back.
+# Only the instance list crosses into Rex; the AWS credentials stay in this shell.
+rex_pick() {
+  local items
+  items=$(printf '%s\n' "$1" | jq -Rnc '[inputs | split("\t") | {
+    id: .[0], title: (if .[1] == "null" then .[0] else .[1] end),
+    subtitle: "\(.[0])  \(.[2])", icon: "server"
+  }] | sort_by(.title)')
+  # `pick` is a server-side action in rex/init.lua; prompts don't work from a script's own action
+  rex do pick --json placeholder="Instance name or ID" \
+    title="SSM Connect${AWS_VAULT:+ · $AWS_VAULT}" items="$items" |
+    jq -r 'if .id then .id else ("Rex picker: \(.reason) \(.detail // "")" | stderr | empty) end' |
+    while read -r id; do printf '%s\n' "$1" | awk -F'\t' -v id="$id" '$1 == id'; done
+}
+
 # Get the instance ID either from argument or interactive selection
 target_instance_id=""
 
@@ -17,6 +32,7 @@ if [ -n "$1" ]; then
   if [[ "$input" == i-* ]]; then
     # Use the input directly as the instance ID
     target_instance_id="$input"
+    target_label="$input"
   else
     # Treat input as a Name tag and search for the instance
     name="$input"
@@ -34,6 +50,7 @@ if [ -n "$1" ]; then
 
     style_color "3" "Found instance ID: $instance_id. Connecting..."
     target_instance_id="$instance_id"
+    target_label="$name"
   fi
 else
   # Branch 2: No argument is provided (Interactive Menu)
@@ -48,22 +65,40 @@ else
     exit 1
   fi
 
-  # Use fzf to interactively select an instance
-  SELECTED_INSTANCE=$(printf '%s\n' "$EC2_LIST" | fzf --height 40% --layout=reverse --header "Select EC2 Instance to connect to:")
+  # Inside Rex, show the native picker; elsewhere fall back to fzf
+  if [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null; then
+    SELECTED_INSTANCE=$(rex_pick "$EC2_LIST")
+  else
+    SELECTED_INSTANCE=$(printf '%s\n' "$EC2_LIST" | fzf --height 40% --layout=reverse --header "Select EC2 Instance to connect to:")
+  fi
 
   # Check if the user made a selection (didn't press Esc)
   if [ -n "$SELECTED_INSTANCE" ]; then
     instance_id=$(echo "$SELECTED_INSTANCE" | awk '{print $1}')
     echo "Connecting to: $SELECTED_INSTANCE"
     target_instance_id="$instance_id"
+    target_label=$(printf "%s" "$SELECTED_INSTANCE" | awk -F"\t" '{print ($2 == "null" ? $1 : $2)}')
   else
     echo "No instance selected."
     exit 1
   fi
 fi
 
+# Label the Rex tab with the instance for the session and put the old label back on exit
+label_rex_tab() {
+  [ -n "${REX_BLOCK:-}" ] && command -v rex >/dev/null || return 0
+  # Globals on purpose: the EXIT trap reads them after the function returns
+  # rex finds the session and window from REX_BLOCK on its own
+  rex_window=$(rex whoami --json | jq -r '.window_id // empty')
+  [ -n "$rex_window" ] || return 0
+  rex_old_label=$(rex window ls --json | jq -r --arg w "$rex_window" '.windows[] | select(.window_id == $w) | .label')
+  rex window rename "$rex_window" "$(printf "\356\236\255") $1" >/dev/null
+  trap 'rex window rename "$rex_window" "$rex_old_label" >/dev/null' EXIT
+}
+
 # Connect to the selected/specified instance via SSM
 if [ -n "$target_instance_id" ]; then
+  label_rex_tab "${target_label:-$target_instance_id}"
   aws ssm start-session \
     --document-name AWS-StartInteractiveCommand \
     --parameters command="cd ~ && bash -l" \
