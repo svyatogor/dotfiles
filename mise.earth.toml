@@ -6,7 +6,3 @@ go = "latest"
 node = "24"
 ruby = "3.4"
 claude = "latest"
-
-[dotfiles]
-"~/.aws/config" = { source = "profiles/home/.aws/config", mode = "copy" }
-"~/.ssh/config" = { source = "profiles/home/.ssh/config", mode = "copy" }
