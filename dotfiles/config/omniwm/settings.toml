@@ -354,6 +354,11 @@ bundleId = "com.apple.Terminal"
 id = "34F874AA-AA82-443B-BBDD-98E3F401B419"
 layout = "float"
 
+[[appRules]]
+bundleId = "com.abueammar.tinycast"
+id = "F37D2A12-B652-4310-AE60-BAE70C752786"
+layout = "float"
+
 [[hotkeys]]
 binding = "Unassigned"
 id = "toggleScratchpad.1"
