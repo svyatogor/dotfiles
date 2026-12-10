@@ -26,6 +26,8 @@ cask 'visual-studio-code'
 cask 'yandex-music'
 cask 'omniwm'
 brew 'kanata'
+brew 'hidapitester'
+cask 'hammerspoon'
 brew 'deja'
 cask 'ghostty'
 cask 'tinycast'
@@ -43,6 +45,7 @@ cask 'font-ubuntu-mono'
 
 if profiles.include?('earth')
   brew 'mole'
+  brew 'android-platform-tools'
 
   cask 'istat-menus'
   cask 'affinity'

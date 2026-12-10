@@ -17,3 +17,19 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'markdown',
   callback = function() vim.diagnostic.enable(false, { bufnr = 0 }) end,
 })
+
+vim.api.nvim_create_autocmd('FileType', {
+  desc = 'Soft-wrap prose and move by visual lines',
+  group = augroup 'prose_wrap',
+  pattern = { 'markdown', 'text' },
+  callback = function()
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+    vim.opt_local.showbreak = '↳ '
+
+    local opts = { expr = true, buffer = true, silent = true }
+    vim.keymap.set({ 'n', 'x' }, 'j', "v:count == 0 ? 'gj' : 'j'", opts)
+    vim.keymap.set({ 'n', 'x' }, 'k', "v:count == 0 ? 'gk' : 'k'", opts)
+  end,
+})

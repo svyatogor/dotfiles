@@ -1,6 +1,10 @@
 ;; defsrc is still necessary
 (defcfg
   process-unmapped-keys yes
+  ;; only the built-in keyboard; NuPhy has home row mods in its firmware
+  macos-dev-names-include (
+    "Apple Internal Keyboard / Trackpad"
+  )
 )
 
 (defsrc
