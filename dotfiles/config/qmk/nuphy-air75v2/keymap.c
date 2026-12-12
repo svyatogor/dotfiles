@@ -42,6 +42,30 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
+// Ambient strip (side LEDs 6..11) shows the active link; LEDs 0..5 stay with
+// the firmware for battery and charging. Runs after side_led_show(), so it
+// overrides whatever ambient mode is selected. Side brightness must stay
+// above zero, otherwise the firmware powers the side LEDs off.
+extern RGB side_leds[];
+
+static const RGB link_colors[] = {
+    [LINK_RF_24] = {0x20, 0x18, 0x00}, // 2.4G: amber
+    [LINK_BT_1]  = {0x00, 0x00, 0x30}, // BT1: blue
+    [LINK_BT_2]  = {0x00, 0x28, 0x00}, // BT2: green
+    [LINK_BT_3]  = {0x20, 0x00, 0x20}, // BT3: purple
+    [LINK_USB]   = {0x00, 0x00, 0x00}, // cable: dark
+};
+
+void housekeeping_task_user(void) {
+    nuphy_wireless_status_t status;
+    nuphy_wireless_get_status(&status);
+    RGB color = status.link_mode <= LINK_USB ? link_colors[status.link_mode] : link_colors[LINK_USB];
+
+    for (uint8_t i = SIDE_LINE; i < SIDE_LED_NUM; i++) {
+        side_leds[i] = color;
+    }
+}
+
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 // layer Mac
@@ -55,7 +79,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // layer Mac Fn
 [1] = LAYOUT_ansi_84(
-	_______, 	KC_BRID,  	KC_BRIU,  	MAC_TASK, 	MAC_SEARCH, MAC_VOICE,  MAC_DND,    KC_MPRV,  	KC_MPLY,  	KC_MNXT, 	KC_MUTE, 	KC_VOLD, 	KC_VOLU, 	MAC_PRT,	_______,	_______,
+	QK_BOOT, 	KC_BRID,  	KC_BRIU,  	MAC_TASK,	MAC_SEARCH, MAC_VOICE,  MAC_DND,    KC_MPRV,  	KC_MPLY,  	KC_MNXT, 	KC_MUTE, 	KC_VOLD, 	KC_VOLU, 	MAC_PRT,	_______,	_______,
 	_______, 	LNK_BLE1,  	LNK_BLE2,  	LNK_BLE3,  	LNK_RF,   	_______,   	_______,   	_______,   	_______,   	_______,  	_______,   	_______,	_______, 	_______,	            _______,
 	_______, 	_______,   	_______,   	_______,   	_______,   	_______,   	DEBOUNCE_PRESS_DEC,   	DEBOUNCE_PRESS_SHOW,   	DEBOUNCE_PRESS_INC,   	TOG_DEEP_SLEEP,  	TOG_USB_SLP,   	DEV_RESET,	SLEEP_MODE, BAT_SHOW,	            _______,
 	TOG_CAPS_IND,	SLEEP_TIMEOUT_DEC,   	SLEEP_TIMEOUT_SHOW,   	SLEEP_TIMEOUT_INC,  	_______,   	_______,   	DEBOUNCE_RELEASE_DEC,	DEBOUNCE_RELEASE_SHOW,   	DEBOUNCE_RELEASE_INC,   	_______,  	_______,	_______, 	_______,	                            _______,
