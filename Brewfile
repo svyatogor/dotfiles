@@ -30,6 +30,7 @@ cask 'tinycast'
 cask 'claude'
 # cask 'rex'
 cask 'ngrok'
+cask 'google-drive'
 
 cask 'font-fira-code-nerd-font'
 cask 'font-ioskeley-mono'
@@ -41,7 +42,7 @@ cask 'font-symbols-only-nerd-font'
 
 if profiles.include?('earth')
   brew 'mole'
-  brew 'android-platform-tools'
+  cask 'android-platform-tools'
 
 
   cask 'istat-menus'
@@ -57,7 +58,6 @@ if profiles.include?('earth')
   cask 'transmission'
   cask 'whatsapp'
   cask 'forklift'
-  cask 'openin'
 
   brew 'openssl@3' # Ruby (mise) links against openssl@3
 
