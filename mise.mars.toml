@@ -7,3 +7,6 @@ node = "20"
 op = "latest"
 claude = "latest"
 ruby = "3"
+
+[env]
+HOMEBREW_CASK_OPTS = "--appdir={{ env.HOME }}/Applications"
