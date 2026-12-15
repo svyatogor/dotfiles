@@ -11,12 +11,9 @@ brew 'libyaml'
 brew 'tree-sitter-cli'
 brew 'wget'
 
-cask '1password'
 cask '1password-cli'
 cask 'daisydisk'
-cask 'google-chrome'
 cask 'medis'
-cask 'orbstack'
 cask 'bruno'
 cask 'slack'
 cask 'tableplus'
@@ -25,13 +22,13 @@ cask 'the-unarchiver'
 cask 'visual-studio-code'
 cask 'yandex-music'
 cask 'omniwm'
-brew 'kanata'
 brew 'hidapitester'
 cask 'hammerspoon'
 brew 'deja'
-cask 'ghostty'
+brew 'mddog'
 cask 'tinycast'
 cask 'claude'
+# cask 'rex'
 cask 'ngrok'
 
 cask 'font-fira-code-nerd-font'
@@ -41,11 +38,11 @@ cask 'font-jetbrains-mono-nerd-font'
 cask 'font-lilex'
 cask 'font-maple-mono-nf'
 cask 'font-symbols-only-nerd-font'
-cask 'font-ubuntu-mono'
 
 if profiles.include?('earth')
   brew 'mole'
   brew 'android-platform-tools'
+
 
   cask 'istat-menus'
   cask 'affinity'
@@ -63,8 +60,12 @@ if profiles.include?('earth')
   cask 'openin'
 
   brew 'openssl@3' # Ruby (mise) links against openssl@3
+
+  # On mars these apps are managed
+  cask '1password'
+  cask 'google-chrome'
+  cask 'orbstack'
 end
 
 if profiles.include?('mars')
-  cask 'unifi-identity-enterprise' 
 end
