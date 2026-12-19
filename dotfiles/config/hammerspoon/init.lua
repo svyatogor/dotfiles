@@ -9,3 +9,4 @@ hs.hotkey.bind({ "cmd" }, "space", function()
 end)
 
 mouseFollow = require("mouse_follow")
+windowManagement = require("window_management")

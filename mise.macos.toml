@@ -2,9 +2,30 @@
 "~/Library/Application Support/jesseduffield/lazydocker/config.yml" = { source = "dotfiles/Library/Application Support/jesseduffield/lazydocker/config.yml", mode = "copy" }
 
 [tasks.bootstrap]
-description = "Converge Homebrew packages"
+description = "Converge Homebrew packages and macOS defaults"
 run = """
 HOMEBREW_DOTFILES_PROFILE="$MISE_ENV" brew bundle --no-upgrade --file=./Brewfile
 HOMEBREW_DOTFILES_PROFILE="$MISE_ENV" brew bundle cleanup --force --zap --file=./Brewfile
 defaults write org.hammerspoon.Hammerspoon MJConfigFile "~/.config/hammerspoon/init.lua"
+./scripts/macos-window-shortcuts.sh bootstrap
 """
+
+[tasks."window-shortcuts:enable"]
+description = "Enable and apply macOS window management shortcuts on this machine"
+run = "./scripts/macos-window-shortcuts.sh enable"
+
+[tasks."window-shortcuts:disable"]
+description = "Disable macOS window management shortcuts on this machine and restore defaults"
+run = "./scripts/macos-window-shortcuts.sh disable"
+
+[tasks."window-shortcuts:enable-hammerspoon"]
+description = "Enable the Hammerspoon window management layer"
+run = "./scripts/macos-window-shortcuts.sh enable-hammerspoon"
+
+[tasks."window-shortcuts:disable-hammerspoon"]
+description = "Disable only the Hammerspoon window management layer (keep native shortcuts)"
+run = "./scripts/macos-window-shortcuts.sh disable-hammerspoon"
+
+[tasks."window-shortcuts:status"]
+description = "Show macOS window shortcuts status on this machine"
+run = "./scripts/macos-window-shortcuts.sh status"
