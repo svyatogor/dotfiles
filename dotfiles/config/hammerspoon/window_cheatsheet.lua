@@ -5,7 +5,7 @@ local M = {}
 local KEY_SLASH = 44 -- kVK_ANSI_Slash
 local KEY_ESC = 53 -- kVK_Escape
 local WIDTH = 700
-local HEIGHT = 430
+local HEIGHT = 455
 
 local webview = nil
 local visible = false
@@ -56,9 +56,10 @@ local function buildHtml(hsEnabled)
   end
 
   local arrangeRows = {
-    { keys = { "⌃", "⌥", "⇧", "H" }, desc = "Left & Right" },
-    { keys = { "⌃", "⌥", "⇧", "L" }, desc = "Right & Left" },
-    { keys = { "⌃", "⌥", "⇧", "K" }, desc = "Left & Quarters" },
+    { keys = { "⌃", "⇧", "H" }, desc = "Left & Right" },
+    { keys = { "⌃", "⇧", "L" }, desc = "Right & Left" },
+    { keys = { "⌃", "⌥", "⇧", "H" }, desc = "Left & Quarters" },
+    { keys = { "⌃", "⌥", "⇧", "L" }, desc = "Right & Quarters" },
     { keys = { "⌃", "⌥", "⌫" }, desc = "Remove from Set", note = "Stage Manager" },
   }
 
@@ -249,7 +250,7 @@ local function buildHtml(hsEnabled)
       </div>
     </div>
     <div class="footer">
-      <span>HRM: D+F / J+K = ⌃⌥ &middot; A+D+F = ⌃⌥⇧</span>
+      <span>HRM: D+F / J+K = ⌃⌥ &middot; A+F = ⌃⇧ &middot; A+D+F = ⌃⌥⇧</span>
       <span>Esc, click, or ⌃⌥/ to close</span>
     </div>
   </div>
