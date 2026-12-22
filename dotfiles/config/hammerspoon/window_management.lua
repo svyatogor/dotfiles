@@ -1,13 +1,13 @@
 -- Optional Hammerspoon enhancement layer on top of native macOS window shortcuts.
 --
 -- Native macOS handles Spaces (Option+1..5, Ctrl+Option+[/]), window cycling
--- (Ctrl+Option+Tab), multi-window Arrange (Ctrl+Option+Shift+H/L/K), and
--- Stage Manager's Remove Window from Set (Ctrl+Option+Backspace).
+-- (Ctrl+Option+Tab), display toggling (Ctrl+Shift+O), multi-window Arrange
+-- (Ctrl+Shift+H/L, Ctrl+Option+Shift+H/L), and Stage Manager's Remove Window
+-- from Set (Ctrl+Option+Backspace).
 --
 -- This module upgrades single-window tiling with width cycling (1/2 -> 1/3 -> 2/3
--- on left, 1/2 -> 2/3 -> 1/3 on right) and adds display-agnostic monitor moves
--- on Ctrl+Option+K/J. Disable per machine with `mise run window-shortcuts:disable`
--- or `mise run window-shortcuts:disable-hammerspoon`.
+-- on left, 1/2 -> 2/3 -> 1/3 on right). Disable per machine with
+-- `mise run window-shortcuts:disable` or `mise run window-shortcuts:disable-hammerspoon`.
 local M = { enabled = false, hotkeys = {} }
 
 local GAP = 8
@@ -22,8 +22,6 @@ local KEY = {
   R = 15,
   I = 34,
   L = 37,
-  J = 38,
-  K = 40,
   M = 46,
   PERIOD = 47,
 }
@@ -168,63 +166,60 @@ local function restoreWindow()
   end
 end
 
-local function moveToDisplay(direction)
-  local win = hs.window.focusedWindow()
-  if not win or not win:isStandard() then
-    return
-  end
-  if #hs.screen.allScreens() < 2 then
-    return
-  end
-
-  local current = win:screen()
-  local target
-  if direction == "up" then
-    target = current:toNorth() or current:previous()
-  else
-    target = current:toSouth() or current:next()
-  end
-
-  if not target or target == current then
-    return
-  end
-
-  win:moveToScreen(target, false, true, 0)
-  local f = win:frame()
-  hs.mouse.absolutePosition({ x = f.x + f.w / 2, y = f.y + f.h / 2 })
-end
-
 local function bind(keycode, fn)
   table.insert(M.hotkeys, hs.hotkey.bind(MODS, keycode, fn))
 end
 
-if not isGloballyDisabled() then
+local function enableHotkeys()
+  if M.enabled then
+    return
+  end
+  M.enabled = true
+
+  -- Left cycles 1/2 -> 1/3 -> 2/3; right cycles 1/2 -> 2/3 -> 1/3 so two taps
+  -- on each side produce the 1/3 left + 2/3 right layout.
+  bind(KEY.H, function() applyCycle("left", { 1 / 2, 1 / 3, 2 / 3 }, nil) end)
+  bind(KEY.L, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, nil) end)
+  bind(KEY.I, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, "top") end)
+  bind(KEY.M, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, "bottom") end)
+
+  bind(KEY.PERIOD, fillWindow)
+  bind(KEY.C, centerWindow)
+  bind(KEY.R, restoreWindow)
+end
+
+local function disableHotkeys()
+  for _, hk in ipairs(M.hotkeys) do
+    hk:delete()
+  end
+  M.hotkeys = {}
+  M.enabled = false
+end
+
+local function syncAccessibility()
   local hsRequested = not isHammerspoonLayerDisabled()
   local hasAccessibility = hs.accessibilityState()
-  local hsLayerEnabled = hsRequested and hasAccessibility
+  local shouldEnable = hsRequested and hasAccessibility
 
-  M.cheatsheet = require("window_cheatsheet").setup({
-    hsEnabled = hsLayerEnabled,
-    needsAccessibility = hsRequested and not hasAccessibility,
-  })
-
-  if hsLayerEnabled then
-    M.enabled = true
-
-    -- Left cycles 1/2 -> 1/3 -> 2/3; right cycles 1/2 -> 2/3 -> 1/3 so two taps
-    -- on each side produce the 1/3 left + 2/3 right layout.
-    bind(KEY.H, function() applyCycle("left", { 1 / 2, 1 / 3, 2 / 3 }, nil) end)
-    bind(KEY.L, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, nil) end)
-    bind(KEY.I, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, "top") end)
-    bind(KEY.M, function() applyCycle("right", { 1 / 2, 2 / 3, 1 / 3 }, "bottom") end)
-
-    bind(KEY.PERIOD, fillWindow)
-    bind(KEY.C, centerWindow)
-    bind(KEY.R, restoreWindow)
-
-    bind(KEY.K, function() moveToDisplay("up") end)
-    bind(KEY.J, function() moveToDisplay("down") end)
+  if shouldEnable then
+    enableHotkeys()
+  else
+    disableHotkeys()
   end
+
+  if M.cheatsheet then
+    M.cheatsheet.setup({
+      hsEnabled = shouldEnable,
+      needsAccessibility = hsRequested and not hasAccessibility,
+    })
+  end
+end
+
+if not isGloballyDisabled() then
+  M.cheatsheet = require("window_cheatsheet")
+  syncAccessibility()
+  -- Automatically release/rebind hotkeys if Accessibility is toggled in System Settings.
+  hs.accessibilityStateCallback = syncAccessibility
 end
 
 return M

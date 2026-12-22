@@ -25,3 +25,6 @@ uv = "latest"
 "npm:vscode-langservers-extracted" = "latest"
 "npm:@tailwindcss/language-server" = "latest"
 "pipx:specify-cli" = "latest"
+
+[settings]
+experimental = true

@@ -20,6 +20,7 @@
 - Prefer native Mise capabilities for tools and dotfiles. Keep every macOS formula and cask in the single Brewfile so cleanup remains correct.
 - Preserve `git-crypt` attributes when moving secret-backed files.
 - Shell scripts use Bash with `set -euo pipefail`, two-space indentation, and quoted expansions.
+- Keyboard shortcuts: `Shift` denotes moving or relocating an item (windows, tabs, workspaces, displays); unshifted bindings focus, switch, or act in place.
 
 ## Validation
 

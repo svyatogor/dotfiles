@@ -5,7 +5,7 @@ local M = {}
 local KEY_SLASH = 44 -- kVK_ANSI_Slash
 local KEY_ESC = 53 -- kVK_Escape
 local WIDTH = 700
-local HEIGHT = 455
+local HEIGHT = 435
 
 local webview = nil
 local visible = false
@@ -49,11 +49,8 @@ local function buildHtml(hsEnabled)
     { keys = { "⌃", "⌥", "R" }, desc = "Return to previous size" },
     { keys = { "⌃", "⌥", "I" }, desc = "Top right", note = hsEnabled and "1/2 → 2/3 → 1/3" or "quarter" },
     { keys = { "⌃", "⌥", "M" }, desc = "Bottom right", note = hsEnabled and "1/2 → 2/3 → 1/3" or "quarter" },
+    { keys = { "⌃", "⇧", "O" }, desc = "Move to other display" },
   }
-  if hsEnabled then
-    table.insert(windowRows, { keys = { "⌃", "⌥", "K" }, desc = "Move to upper display" })
-    table.insert(windowRows, { keys = { "⌃", "⌥", "J" }, desc = "Move to lower display" })
-  end
 
   local arrangeRows = {
     { keys = { "⌃", "⇧", "H" }, desc = "Left & Right" },

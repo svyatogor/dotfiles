@@ -32,6 +32,8 @@ MENU_KEYS=(
   "${ESC}Window${ESC}Move & Resize${ESC}Top Right"
   "${ESC}Window${ESC}Move & Resize${ESC}Bottom Right"
   "${ESC}Window${ESC}Remove Window from Set"
+  "${ESC}Window${ESC}Move to Studio Display"
+  "${ESC}Window${ESC}Move to Built-in Retina Display"
 )
 
 MENU_VALUES=(
@@ -47,6 +49,8 @@ MENU_VALUES=(
   "^~i"
   "^~m"
   "^~${BS}"
+  "^\$O"
+  "^\$O"
 )
 
 # Symbolic hotkey IDs (com.apple.symbolichotkeys).

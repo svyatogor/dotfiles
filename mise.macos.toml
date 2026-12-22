@@ -29,3 +29,11 @@ run = "./scripts/macos-window-shortcuts.sh disable-hammerspoon"
 [tasks."window-shortcuts:status"]
 description = "Show macOS window shortcuts status on this machine"
 run = "./scripts/macos-window-shortcuts.sh status"
+
+[tasks."shortcuts:build"]
+description = "Build and sign Apple Shortcuts into /tmp/macos-shortcuts"
+run = "./scripts/build-macos-shortcuts.py"
+
+[tasks."shortcuts:install"]
+description = "Build, sign, and open Apple Shortcuts for import into Shortcuts.app"
+run = "./scripts/build-macos-shortcuts.py --open"
