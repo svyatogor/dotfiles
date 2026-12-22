@@ -44,7 +44,7 @@ local function buildHtml(hsEnabled)
   local windowRows = {
     { keys = { "⌃", "⌥", "H" }, desc = "Left", note = hsEnabled and "1/2 → 1/3 → 2/3" or "50%" },
     { keys = { "⌃", "⌥", "L" }, desc = "Right", note = hsEnabled and "1/2 → 2/3 → 1/3" or "50%" },
-    { keys = { "⌃", "⌥", "." }, desc = "Fill screen", note = hsEnabled and "toggle" or nil },
+    { keys = { "⌃", "⌥", "." }, desc = "Zoom window", note = "toggle" },
     { keys = { "⌃", "⌥", "C" }, desc = "Center window" },
     { keys = { "⌃", "⌥", "R" }, desc = "Return to previous size" },
     { keys = { "⌃", "⌥", "I" }, desc = "Top right", note = hsEnabled and "1/2 → 2/3 → 1/3" or "quarter" },

@@ -22,7 +22,7 @@ BS=$'\010'
 MENU_KEYS=(
   "${ESC}Window${ESC}Move & Resize${ESC}Left"
   "${ESC}Window${ESC}Move & Resize${ESC}Right"
-  "${ESC}Window${ESC}Fill"
+  "${ESC}Window${ESC}Zoom"
   "${ESC}Window${ESC}Center"
   "${ESC}Window${ESC}Move & Resize${ESC}Return to Previous Size"
   "${ESC}Window${ESC}Move & Resize${ESC}Left & Right"
