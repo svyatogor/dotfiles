@@ -29,7 +29,6 @@ cask 'tinycast'
 cask 'claude'
 # cask 'rex'
 cask 'ngrok'
-cask 'google-drive'
 
 cask 'font-fira-code-nerd-font'
 cask 'font-ioskeley-mono'
@@ -63,6 +62,7 @@ if profiles.include?('earth')
   # On mars these apps are managed
   cask '1password'
   cask 'google-chrome'
+  cask 'google-drive'
   cask 'orbstack'
 end
 
